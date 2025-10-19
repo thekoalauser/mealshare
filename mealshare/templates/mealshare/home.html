@@ -3,8 +3,15 @@
   <h1>Welcome to MealShare</h1>
   <p>Your platform for sharing meals.</p>
   {% for meal in meals %}
-    <h2>{{ meal.name }}</h2>
-    <p>{{ meal.amount }} meal(s) available on {{meal.avaliable}}</p>
-    <p>Posted on {{meal.time_posted}}</p>
+    <article class="media content-section">
+      <div class="media-body">
+        <div class="article-metadata">
+          <a class="mr-2" href="#">{{ meal.name }}</a>
+          <small class="text-muted">{{ meal.date_posted }}</small>
+        </div>
+        <h2><a class="article-title" href="#">{{ meal.amount }} Meal(s)</a></h2>
+        <p class="article-content">Available {{ post.avaliable }}</p>
+      </div>
+    </article>  
   {% endfor %}
 {%endblock content%}
