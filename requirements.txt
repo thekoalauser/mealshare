@@ -4,4 +4,5 @@ django-heroku
 dj-database-url
 django-allauth
 requests
-jwt
+pyjwt>=2.0.0
+django-allauth==65.12.1
