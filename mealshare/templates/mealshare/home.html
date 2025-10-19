@@ -2,7 +2,7 @@
 {%block content%}
   <h1>Welcome to MealShare</h1>
   <p>Your platform for sharing meals.</p>
-  {%if(user.is_authenticated)%}
+  {%if user.is_authenticated %}
     {% for meal in meals %}
       <article class="media content-section">
         <div class="media-body">
