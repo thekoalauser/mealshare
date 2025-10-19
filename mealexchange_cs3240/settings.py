@@ -29,7 +29,7 @@ ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'cs3240-a-16-0eb84009c48d.herokuapp.c
 
 
 # Application definition
-SITE_ID = 2
+SITE_ID = 1
 
 INSTALLED_APPS = [
     'mealshare.apps.MealshareConfig',
