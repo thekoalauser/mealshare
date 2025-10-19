@@ -17,6 +17,7 @@
     {%endif%}
   </head>
   <body>
+    {%load socialaccount %}
     <header class="site-header">
       <nav class="navbar navbar-expand-md navbar-dark bg-steel fixed-top">
         <div class="container">
@@ -31,7 +32,7 @@
             </div>
             <!-- Navbar Right Side -->
             <div class="navbar-nav">
-              <a class="nav-item nav-link" href="#">Login</a>
+              <a class="nav-item nav-link" href="{%provider_login_url 'google'%}?next=/">Login With Google</a>
               <a class="nav-item nav-link" href="#">Register</a>
             </div>
           </div>
