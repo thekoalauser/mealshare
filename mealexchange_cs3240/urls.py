@@ -23,4 +23,5 @@ urlpatterns = [
     path('logout', user_views.logout_view),
     path('', include('mealshare.urls')),
     path('accounts/', include('allauth.urls')),
+    path('profile/', user_views.profile, name='profile'),
 ]
