@@ -2,7 +2,7 @@
 {%block content%}
   <h1>Welcome to MealShare</h1>
   <p>Your platform for sharing meals.</p>
-  button><a href="#">Share a Meal</a></button>
+  <button><a href="#">Share a Meal</a></button>
   <button><a href="#">Request a Meal</a></button>
   {%if user.is_authenticated %}
     {% for meal in meals %}
