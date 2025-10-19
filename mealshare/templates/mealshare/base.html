@@ -34,7 +34,7 @@
             <div class="navbar-nav">
               {%if user.is_authenticated%}
                 <a class="nav-item nav-link" href="{% url 'profile' %}">Profile</a>
-                <a class = "nav-item nav-link" href="logout">Logout</a>   
+                <a class = "nav-item nav-link" href="{% url 'account_logout' %}">Logout</a>   
               {%else%}
                 <a class="nav-item nav-link" href="{%provider_login_url 'google'%}?next=/dashboard/">Login With Google</a>
                 <a class="nav-item nav-link" href="#">Register</a>
