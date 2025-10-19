@@ -24,4 +24,5 @@ urlpatterns = [
     path('', include('mealshare.urls')),
     path('accounts/', include('allauth.urls')),
     path('profile/', user_views.profile, name='profile'),
+    path('dashboard/', user_views.user_dashboard, name='dashboard'),
 ]

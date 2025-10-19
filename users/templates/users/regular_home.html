@@ -1,0 +1,21 @@
+{%extends "mealshare/base.html"%}
+{%block content%}
+  <h1>Welcome to MealShare</h1>
+  <p>Your platform for sharing meals.</p>
+  button><a href="#">Share a Meal</a></button>
+  <button><a href="#">Request a Meal</a></button>
+  {%if user.is_authenticated %}
+    {% for meal in meals %}
+      <article class="media content-section">
+        <div class="media-body">
+          <div class="article-metadata">
+            <a class="mr-2" href="#">{{ meal.name }}</a>
+            <small class="text-muted">{{ meal.date_posted }}</small>
+          </div>
+          <h2><a class="article-title" href="#">{{ meal.amount }} Meal(s)</a></h2>
+          <p class="article-content">Available {{ meal.avaliable }}</p>
+        </div>
+      </article>  
+    {% endfor %}
+    {%endif%}
+{%endblock content%}
