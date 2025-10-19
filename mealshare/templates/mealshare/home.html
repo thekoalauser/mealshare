@@ -1,5 +1,10 @@
 {%extends "mealshare/base.html"%}
 {%block content%}
   <h1>Welcome to MealShare</h1>
-  <p>Your platform for sharing meals and connecting with others through food.</p>
+  <p>Your platform for sharing meals.</p>
+  {% for meal in meals %}
+    <h2>{{ meal.name }}</h2>
+    <p>{{ meal.amount }} meal(s) available on {{meal.avaliable}}</p>
+    <p>Posted on {{meal.time_posted}}</p>
+  {% endfor %}
 {%endblock content%}
