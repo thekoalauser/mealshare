@@ -2,7 +2,8 @@ Django==5.2.7
 gunicorn
 django-heroku
 dj-database-url
-django-allauth
+django-allauth==65.12.1
 requests
 pyjwt>=2.0.0
-django-allauth==65.12.1
+whitenoise==6.7.0
+cryptography>=46.0.3
