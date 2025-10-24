@@ -4,6 +4,6 @@ django-heroku
 dj-database-url
 django-allauth==65.12.1
 requests
-pyjwt>=2.0.0
+pyjwt>=2.4.0
 whitenoise==6.7.0
 cryptography>=46.0.3
