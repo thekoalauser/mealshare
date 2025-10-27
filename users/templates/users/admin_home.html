@@ -18,3 +18,19 @@
     {% endfor %}
     {%endif%}
 {%endblock content%}
+
+{%block sidebar%}
+  <div class="content-section">
+    <h3>App Info:</h3>
+    <p class='text-muted'>Meals Donated:
+      <ul class="list-group">
+        <li class="list-group-item list-group-item-light">numMeals</li> 
+      </ul>
+    </p>
+    <p class='text-muted'>Meals Requested:
+      <ul class="list-group">
+        <li class="list-group-item list-group-item-light">numRequests</li>
+      </ul>
+    </p>
+  </div>
+{%endblock sidebar%}

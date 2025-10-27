@@ -17,5 +17,23 @@
         </div>
       </article>  
     {% endfor %}
-    {%endif%}
+  {%endif%}
 {%endblock content%}
+
+{%block sidebar%}
+  <div class="content-section">
+    <h3>Your Meals</h3>
+    <p class='text-muted'>Donated:
+      <ul class="list-group">
+        {% for meal in meals %}
+          <li class="list-group-item list-group-item-light">{{meal.name}} / Available {{meal.avaliable}}</li>
+        {% endfor %}  
+      </ul>
+    </p>
+    <p class='text-muted'>Requested:
+      <ul class="list-group">
+        <li class="list-group-item list-group-item-light">!Change Later!</li>
+      </ul>
+    </p>
+  </div>
+{%endblock sidebar%}
