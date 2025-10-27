@@ -2,8 +2,8 @@
 {%block content%}
   <h1>Welcome to MealShare</h1>
   <p>Your platform for sharing meals.</p>
-  <button><a href="#">Share a Meal</a></button>
-  <button><a href="#">Request a Meal</a></button>
+  <button><a href="{% url 'donate-meal' %}">Donate a Meal</a></button>
+  <button><a href="{% url 'request-meal' %}">Request a Meal</a></button>
   {% for meal in meals %}
     <article class="media content-section">
       <div class="media-body">

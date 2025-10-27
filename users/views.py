@@ -29,6 +29,7 @@ def logout_view(request):
     logout(request)
     return redirect('mealshare-home')
 
+@login_required
 def profile(request):
     return render(request, 'users/profile.html')
 
@@ -41,3 +42,11 @@ def user_dashboard(request):
         return render(request, 'users/admin_home.html', context)
     else:
         return render(request, 'users/regular_home.html', context)
+    
+@login_required
+def donate_meal(request):
+    return render(request, 'users/donate_meal.html')
+
+@login_required
+def request_meal(request):
+    return render(request, 'users/request_meal.html')
