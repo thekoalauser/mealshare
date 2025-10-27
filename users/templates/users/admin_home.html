@@ -3,20 +3,18 @@
   <h1>Admin Page</h1>
   <button><a href="#">See Website Data</a></button>
   <button><a href="#">View Users</a></button>
-  {%if user.is_authenticated %}
     {% for meal in meals %}
-      <article class="media content-section">
-        <div class="media-body">
-          <div class="article-metadata">
-            <a class="mr-2" href="#">{{ meal.name }}</a>
-            <small class="text-muted">{{ meal.date_posted }}</small>
-          </div>
-          <h2><a class="article-title" href="#">{{ meal.amount }} Meal(s)</a></h2>
-          <p class="article-content">Available {{ meal.avaliable }}</p>
+    <article class="media content-section">
+      <div class="media-body">
+        <div class="article-metadata">
+          <a class="mr-2" href="#">{{ meal.name }}</a>
+          <small class="text-muted">{{ meal.date_posted }}</small>
         </div>
-      </article>  
-    {% endfor %}
-    {%endif%}
+        <h2><a class="article-title" href="#">{{ meal.amount }} Meal(s)</a></h2>
+        <p class="article-content">Available {{ meal.avaliable }}</p>
+      </div>
+    </article>  
+  {% endfor %}
 {%endblock content%}
 
 {%block sidebar%}
