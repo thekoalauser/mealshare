@@ -4,15 +4,15 @@
   <p>Your platform for sharing meals.</p>
   <button><a href="{% url 'donate-meal' %}">Donate a Meal</a></button>
   <button><a href="{% url 'request-meal' %}">Request a Meal</a></button>
-  {% for meal in meals %}
+  {% for donation in donations %}
     <article class="media content-section">
       <div class="media-body">
         <div class="article-metadata">
-          <a class="mr-2" href="#">{{ meal.name }}</a>
-          <small class="text-muted">{{ meal.date_posted }}</small>
+          <a class="mr-2" href="#">{{ donation.user.username }}</a>
+          <small class="text-muted">{{ donation.date_added }}</small>
         </div>
-        <h2><a class="article-title" href="#">{{ meal.amount }} Meal(s)</a></h2>
-        <p class="article-content">Available {{ meal.avaliable }}</p>
+        <h2><a class="article-title" href="#">Donated Meal</a></h2>
+        <p class="article-content">Available {{ donation.duration}} Days</p>
       </div>
     </article>  
   {% endfor %}
@@ -23,8 +23,8 @@
     <h3>Your Meals</h3>
     <p class='text-muted'>Donated:
       <ul class="list-group">
-        {% for meal in meals %}
-          <li class="list-group-item list-group-item-light">{{meal.name}} / Available {{meal.avaliable}}</li>
+        {% for donation in donations %}
+          <li class="list-group-item list-group-item-light">{{donation.user.username}} / Available {{donation.duration}} Days</li>
         {% endfor %}  
       </ul>
     </p>

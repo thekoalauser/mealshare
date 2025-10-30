@@ -1,3 +1,34 @@
 from django.db import models
+from django.conf import settings
+from django.utils import timezone
 
 # Create your models here.
+class Restaurant(models.Model):
+    name = models.CharField(max_length=100)
+    def __str__(self):
+        return self.name
+    
+class Meal(models.Model):
+    name = models.CharField(max_length=100)
+    description = models.TextField(blank=True)
+    restaurant = models.ForeignKey(Restaurant, related_name="meals", on_delete=models.CASCADE)
+    def __str__(self):
+        return f"{self.name} from {self.restaurant.name}"
+    
+class Donation(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="donations", on_delete=models.CASCADE)
+    duration = models.IntegerField()
+    date_added = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Donation by {self.user.username} for {self.duration} days"
+
+
+class Request(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="requests", on_delete=models.CASCADE)
+    restaurant = models.ForeignKey(Restaurant, related_name="requests", on_delete=models.CASCADE)
+    meal = models.ForeignKey(Meal, related_name="requests", on_delete=models.CASCADE)
+    date_added = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Request by {self.user.username} for {self.meal.name} from {self.restaurant.name}"
