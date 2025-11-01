@@ -8,7 +8,7 @@ from users.models import CustomUser as User
 
 def chat_api(request, chat_id):
     if request.method == 'GET':
-        messages = Message.objects.filter(chat_id=chat_id).order_by('time').values()
+        messages = Message.objects.filter(chat_id=chat_id).order_by('time').values('sender__username', 'text')
         return JsonResponse(list(messages), safe=False)
 
     elif request.method == 'POST':

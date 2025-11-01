@@ -20,7 +20,7 @@
 
       // Clear and re-render messages
       chatBox.innerHTML = data.map(msg => `
-        <div><strong>${msg.sender}:</strong> ${msg.text}</div>
+        <div><strong>${msg.sender__username}:</strong> ${msg.text}</div>
       `).join('');
 
       // Keep scroll at bottom if it was there
