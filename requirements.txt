@@ -7,3 +7,5 @@ requests
 pyjwt>=2.4.0
 whitenoise==6.7.0
 cryptography>=46.0.3
+boto3
+django-storages
