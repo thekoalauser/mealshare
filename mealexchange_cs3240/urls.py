@@ -27,4 +27,5 @@ urlpatterns = [
     path('dashboard/', user_views.user_dashboard, name='dashboard'),
     path('donate_meal/', user_views.donate_meal, name='donate-meal'),
     path('request_meal/', user_views.request_meal, name='request-meal'),
+    path('messaging/', include('messaging.urls')),
 ]
