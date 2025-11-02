@@ -1,4 +1,6 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.core.files.storage import default_storage
+from django.core.files.base import ContentFile
 
 
 meals = [
@@ -30,3 +32,11 @@ def home(request):
 
 def about(request):
     return render(request, 'mealshare/about.html', {'title': 'About'})
+
+def upload_file(request):
+    if request.method == "POST" and request.FILES.get("file"):
+        f = request.FILES["file"]
+        path = default_storage.save(f.name, ContentFile(f.read()))
+        url = default_storage.url(path)
+        return render(request, "mealshare/upload.html", {"uploaded": True, "url": url})
+    return render(request, "mealshare/upload.html")

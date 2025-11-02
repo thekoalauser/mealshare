@@ -1,11 +1,10 @@
+# IDE & caches
+.idea/
 __pycache__/
-*.py[cod]
+*.pyc
 
-.Python
-
-venv/
-env/
-.venv/
-ENV/
-
+# Django files
+db.sqlite3
 *.log
+/staticfiles/
+/media/
