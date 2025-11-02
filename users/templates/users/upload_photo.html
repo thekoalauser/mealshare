@@ -1,0 +1,23 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Upload Profile Photo</title>
+</head>
+<body>
+<h1>Update your profile picture</h1>
+
+{% if profile.photo %}
+<p>Current photo:</p>
+<img src="{{ profile.photo.url }}" alt="Profile photo" style="max-width: 160px; border-radius: 8px;">
+{% endif %}
+
+<form method="POST" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Save Photo</button>
+</form>
+
+<p><a href="{% url 'profile' %}">Back to Profile</a></p>
+</body>
+</html>
