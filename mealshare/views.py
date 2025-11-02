@@ -34,9 +34,9 @@ def about(request):
     return render(request, 'mealshare/about.html', {'title': 'About'})
 
 def upload_file(request):
-    if request.method == "POST" and request.FILES["file"]:
-        file = request.FILES["file"]
-        path = default_storage.save(file.name, ContentFile(file.read()))
+    if request.method == "POST" and request.FILES.get("file"):
+        f = request.FILES["file"]
+        path = default_storage.save(f.name, ContentFile(f.read()))
         url = default_storage.url(path)
-        return render(request, "upload.html", {"url": url, "uploaded": True})
-    return render(request, "upload.html")
+        return render(request, "mealshare/upload.html", {"uploaded": True, "url": url})
+    return render(request, "mealshare/upload.html")
