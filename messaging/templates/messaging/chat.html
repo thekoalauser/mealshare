@@ -1,0 +1,64 @@
+<div id="chat-box" style="height:300px; overflow-y:auto; border:1px solid #ccc; padding:10px;">
+  <!-- Messages will be loaded here -->
+</div>
+
+<form id="message-form">
+  <input type="text" id="message-input" placeholder="Type your message..." autocomplete="off">
+  <button type="submit">Send</button>
+</form>
+
+<script>
+  // Fetch and display messages without wiping user input
+  async function fetchMessages() {
+    try {
+      const response = await fetch(`chat/?chat_id=${chat_id}`);
+      const data = await response.json();
+
+      const chatBox = document.getElementById('chat-box');
+      const currentScroll = chatBox.scrollTop;
+      const atBottom = chatBox.scrollHeight - chatBox.clientHeight <= currentScroll + 5;
+
+      // Clear and re-render messages
+      chatBox.innerHTML = data.map(msg => `
+        <div><strong>${msg.sender__username}:</strong> ${msg.text}</div>
+      `).join('');
+
+      // Keep scroll at bottom if it was there
+      if (atBottom) chatBox.scrollTop = chatBox.scrollHeight;
+    } catch (error) {
+      console.error('Error fetching messages:', error);
+    }
+  }
+
+  var chat_id = {{ chat_id }};
+  // Poll for new messages every 3 seconds
+  setInterval(fetchMessages, 1000);
+  fetchMessages();
+
+  // Example send handler (optional)
+  document.getElementById('message-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = document.getElementById('message-input');
+    const content = input.value.trim();
+    if (!content) return;
+
+    await fetch('chat/', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
+      body: JSON.stringify({
+        chat_id: chat_id,
+        content: content 
+        })
+    });
+
+    input.value = '';
+    fetchMessages(); // refresh after sending
+  });
+
+  // Simple CSRF helper for Django
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  }
+</script>

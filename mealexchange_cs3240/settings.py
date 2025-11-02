@@ -41,6 +41,7 @@ SITE_ID = 1
 INSTALLED_APPS = [
     'mealshare.apps.MealshareConfig',
     'users.apps.UsersConfig',
+    'messaging.apps.MessagingConfig',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
