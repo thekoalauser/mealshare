@@ -8,4 +8,6 @@ env/
 .venv/
 ENV/
 
-*.log
+*.logdb.sqlite3
+__pycache__/
+*.pyc
