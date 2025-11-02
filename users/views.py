@@ -1,27 +1,8 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
+from mealshare.models import Donation, Request
 
-meals = [
-    {
-        'name': 'User1 ',
-        'amount':  1,
-        'avaliable': 'Monday',
-        'date_posted': 'April 20, 2024'
-    },
-    {
-        'name': 'User2',
-        'amount':  2,
-        'avaliable': 'Tuesday - Thursday' ,
-        'date_posted': 'April 21, 2024'
-    },
-    {
-        'name': 'User3',
-        'amount':  3,
-        'avaliable': 'Friday',
-        'date_posted': 'April 22, 2024'
-    }
-]
 
 # Create your views here.
 
@@ -36,7 +17,7 @@ def profile(request):
 @login_required
 def user_dashboard(request):
     context = {
-        'meals': meals
+        'donations': Donation.objects.all(),
     }
     if request.user.is_staff:
         return render(request, 'users/admin_home.html', context)
@@ -45,8 +26,14 @@ def user_dashboard(request):
     
 @login_required
 def donate_meal(request):
-    return render(request, 'users/donate_meal.html')
+    context = {
+        'donations': Donation.objects.all(),
+    }
+    return render(request, 'users/donate_meal.html', context)
 
 @login_required
 def request_meal(request):
-    return render(request, 'users/request_meal.html')
+    context = {
+        'donations': Donation.objects.all(),
+    }
+    return render(request, 'users/request_meal.html', context)
