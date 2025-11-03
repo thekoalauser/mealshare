@@ -1,6 +1,28 @@
-{%extends "mealshare/base.html"%}
-{%block content%}
-  <h1>{{user.username}}</h1>
-  <p>Email: {{user.email}}</p>
-  <a href="/messaging/select_users/"><button type="button">Start a Chat</button></a>
-{%endblock content%}
+{% extends "mealshare/base.html" %}
+{% load static %}
+{% block content %}
+<h1>{{ user.username }}</h1>
+<p>Email: {{ user.email }}</p>
+
+<div style="margin:1rem 0;">
+  <h3>Profile Photo</h3>
+  {% if user.profile_image %}
+  <img src="{{ user.profile_image.url }}" alt="Profile photo"
+       style="width:140px;height:140px;object-fit:cover;border-radius:50%;">
+  {% else %}
+  <img src="{% static 'img/profile-placeholder.png' %}" alt="No photo"
+       style="width:140px;height:140px;object-fit:cover;border-radius:50%;opacity:.7;">
+  {% endif %}
+</div>
+
+<form action="{% url 'profile-photo' %}" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.profile_image }}
+  <button type="submit">Upload</button>
+</form>
+
+<a href="/messaging/select_users/">
+  <button type="button" style="margin-top: 30px;">Start a Chat</button>
+</a>
+
+{% endblock content %}
