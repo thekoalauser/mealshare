@@ -17,6 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from users import views as user_views
+from mealshare import views as mealshare_views
 
 urlpatterns = [
     # path('admin/', admin.site.urls),
@@ -34,6 +35,10 @@ urlpatterns = [
     # App URLConfs
     path("", include("mealshare.urls")),          # main app routes (includes /upload/ etc.)
     path("accounts/", include("allauth.urls")),   # django-allauth
+
+    path('', mealshare_views.home, name='mealshare-home'),  # if you have a home view
+    path('upload/', mealshare_views.upload_file, name='upload_file'),
+    #path('users/', include('users.urls')),  # if you have a users app urls.py
 
     # User-facing views
     path("logout/", user_views.logout_view, name="logout"),
