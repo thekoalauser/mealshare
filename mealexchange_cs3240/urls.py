@@ -43,6 +43,7 @@ urlpatterns = [
     # User-facing views
     path("logout/", user_views.logout_view, name="logout"),
     path("profile/", user_views.profile, name="profile"),
+    path("profile/photo/", user_views.upload_profile_photo, name="profile-photo"),
     path("dashboard/", user_views.user_dashboard, name="dashboard"),
     path("donate_meal/", user_views.donate_meal, name="donate-meal"),
     path("request_meal/", user_views.request_meal, name="request-meal"),
