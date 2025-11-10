@@ -2,8 +2,13 @@
 {%block content%}
   <h1>Welcome to MealShare</h1>
   <p>Your platform for sharing meals.</p>
-  <button><a href="{% url 'donate-meal' %}">Donate a Meal</a></button>
-  <button><a href="{% url 'request-meal' %}">Request a Meal</a></button>
+  <form method="POST">
+      {% csrf_token %}
+      <button type="submit" name="donate" class="btn btn-primary mt-2">
+          Donate a Meal
+      </button>
+  </form>
+  <button><a href="{% url 'select-restaurant' %}">Request a Meal</a></button>
   {% for donation in donations %}
     <article class="media content-section">
       <div class="media-body">
@@ -12,7 +17,6 @@
           <small class="text-muted">{{ donation.date_added }}</small>
         </div>
         <h2><a class="article-title" href="#">Donated Meal</a></h2>
-        <p class="article-content">Available {{ donation.duration}} Days</p>
       </div>
     </article>  
   {% endfor %}
@@ -24,13 +28,37 @@
     <p class='text-muted'>Donated:
       <ul class="list-group">
         {% for donation in donations %}
-          <li class="list-group-item list-group-item-light">{{donation.user.username}} / Available {{donation.duration}} Days</li>
+          {% if donation.user == user %}
+           <a 
+              href="#" 
+              class="list-group-item d-block text-decoration-none text-dark
+                    {% if donation.paired %}list-group-item-primary{% else %}list-group-item-light{% endif %}"
+            >
+              {{donation.user.username}} Donation Avilable
+              {% if donation.paired %}
+                <span class="badge bg-success float-end">Paired! Click to chat!</span>
+              {% endif %}
+            </a>
+          {% endif %}
         {% endfor %}  
       </ul>
     </p>
     <p class='text-muted'>Requested:
       <ul class="list-group">
-        <li class="list-group-item list-group-item-light">!Change Later!</li>
+        {% for request in requests %}
+          {% if request.user == user %}
+            <a 
+              href="#" 
+              class="list-group-item d-block text-decoration-none text-dark
+                    {% if request.paired %}list-group-item-primary{% else %}list-group-item-light{% endif %}"
+            >
+              {{ request.user.username }} / {{ request.restaurant }} - {{ request.meal }}
+              {% if request.paired %}
+                <span class="badge bg-success float-end">Paired! Click to chat!</span>
+              {% endif %}
+            </a>
+          {% endif %}
+        {% endfor %}
       </ul>
     </p>
   </div>

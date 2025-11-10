@@ -24,11 +24,12 @@ class Meal(models.Model):
     
 class Donation(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="donations", on_delete=models.CASCADE)
-    duration = models.IntegerField()
     date_added = models.DateTimeField(auto_now_add=True)
+    request = models.ForeignKey('Request', related_name="donations", on_delete=models.CASCADE, null=True, blank=True)
+    paired = models.BooleanField(default=False)
 
     def __str__(self):
-        return f"Donation by {self.user.username} for {self.duration} days"
+        return f"Donation by {self.user.username}"
 
 
 class Request(models.Model):
@@ -36,6 +37,8 @@ class Request(models.Model):
     restaurant = models.ForeignKey(Restaurant, related_name="requests", on_delete=models.CASCADE)
     meal = models.ForeignKey(Meal, related_name="requests", on_delete=models.CASCADE)
     date_added = models.DateTimeField(auto_now_add=True)
+    donation = models.ForeignKey(Donation, related_name="requests", on_delete=models.CASCADE, null=True, blank=True)
+    paired = models.BooleanField(default=False)
 
     def __str__(self):
         return f"Request by {self.user.username} for {self.meal.name} from {self.restaurant.name}"

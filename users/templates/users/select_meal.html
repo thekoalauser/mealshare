@@ -1,0 +1,17 @@
+{% extends "mealshare/base.html" %}
+
+{% block content %}
+<h1>Choose a Meal from {{ restaurant.name }}</h1>
+
+<form method="POST">
+  {% csrf_token %}
+  <label for="meal">Meal:</label>
+  <select id="meal" name="meal">
+    {% for meal in meals %}
+      <option value="{{ meal.id }}">{{ meal.name }}</option>
+    {% endfor %}
+  </select>
+
+  <button type="submit" class="btn btn-primary mt-2">Request Meal</button>
+</form>
+{% endblock content %}

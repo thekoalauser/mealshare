@@ -48,6 +48,18 @@
         </div>
       </nav>
     </header>
+
+    <!-- Messages -->>
+    {% if messages %}
+      <div class="container mt-3">
+        {% for message in messages %}
+          <div class="alert alert-danger shadow-lg text-center" role="alert" style="font-size: 1.2rem; font-weight: 600;">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
     <main role="main" class="container">
       <div class="row">
         <div class="col-md-8">
