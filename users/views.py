@@ -161,7 +161,6 @@ def pair_donation(request, donation_id):
     return redirect("dashboard")
 
 @login_required
-@login_required
 def accept_pair(request, object_type, object_id):
     # Get the object and its other side
     if object_type == "request":
