@@ -94,3 +94,109 @@ def select_meal(request, restaurant_id):
     return render(request, "users/select_meal.html", {"restaurant": restaurant, "meals": meals})
 
 
+@login_required
+def pair_request(request, request_id):
+    req = get_object_or_404(Request, id=request_id)
+
+    if req.user == request.user:
+        messages.error(request, "You cannot pair with your own request.")
+        return redirect("dashboard")
+
+    if req.paired or req.pending:
+        messages.error(request, "This request is already paired or pending.")
+        return redirect("dashboard")
+
+    # Find an available donation for the current user
+    donation = Donation.objects.filter(user=request.user, paired=False, pending=False).first()
+    if not donation:
+        messages.error(request, "You do not have any available donations.")
+        return redirect("dashboard")
+
+    # Set pending state and link objects
+    req.initiator = request.user
+    donation.initiator = request.user
+    donation.pending = True
+    donation.request = req
+    req.pending = True
+    req.donation = donation
+
+    donation.save()
+    req.save()
+
+    messages.success(request, "Pair request sent. Waiting for confirmation.")
+    return redirect("dashboard")
+
+
+@login_required
+def pair_donation(request, donation_id):
+    donation = get_object_or_404(Donation, id=donation_id)
+
+    if donation.user == request.user:
+        messages.error(request, "You cannot pair with your own donation.")
+        return redirect("dashboard")
+
+    if donation.paired or donation.pending:
+        messages.error(request, "This donation is already paired or pending.")
+        return redirect("dashboard")
+
+    # Find an available request for the current user
+    req = Request.objects.filter(user=request.user, paired=False, pending=False).first()
+    if not req:
+        messages.error(request, "You do not have any available requests.")
+        return redirect("dashboard")
+
+    # Set pending state and link objects
+    donation.initiator = request.user
+    req.initiator = request.user
+
+    donation.pending = True
+    donation.request = req
+    req.pending = True
+    req.donation = donation
+
+    donation.save()
+    req.save()
+
+    messages.success(request, "Pair request sent. Waiting for confirmation.")
+    return redirect("dashboard")
+
+@login_required
+@login_required
+def accept_pair(request, object_type, object_id):
+    # Get the object and its other side
+    if object_type == "request":
+        obj = get_object_or_404(Request, id=object_id)
+        other_side = obj.donation
+    elif object_type == "donation":
+        obj = get_object_or_404(Donation, id=object_id)
+        other_side = obj.request
+    else:
+        messages.error(request, "Invalid object type.")
+        return redirect("dashboard")
+
+    # Ensure both sides exist
+    if not other_side:
+        messages.error(request, "This pairing is not valid.")
+        return redirect("dashboard")
+
+    # Ensure this pairing is pending
+    if not obj.pending:
+        messages.error(request, "This pairing is not pending.")
+        return redirect("dashboard")
+
+    # Only the other user can confirm
+    if obj.initiator == request.user:
+        messages.error(request, "You cannot accept your own initiated pairing.")
+        return redirect("dashboard")
+
+    # Confirm the pairing
+    obj.paired = True
+    obj.pending = False
+    other_side.paired = True
+    other_side.pending = False
+
+    obj.save()
+    other_side.save()
+
+    messages.success(request, "Pairing confirmed!")
+    return redirect("dashboard")

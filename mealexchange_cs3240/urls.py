@@ -48,4 +48,7 @@ urlpatterns = [
     path("select_restaurant/", user_views.select_restaurant, name="select-restaurant"),
     path("select_meal/<int:restaurant_id>/", user_views.select_meal, name="select-meal"),
     path('messaging/', include('messaging.urls')),
+    path("pair-request/<int:request_id>/", user_views.pair_request, name="pair_request"),
+    path("pair-donation/<int:donation_id>/", user_views.pair_donation, name="pair_donation"),
+    path("accept-pair/<str:object_type>/<int:object_id>/", user_views.accept_pair, name="accept_pair"),
 ]

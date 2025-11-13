@@ -27,6 +27,8 @@ class Donation(models.Model):
     date_added = models.DateTimeField(auto_now_add=True)
     request = models.ForeignKey('Request', related_name="donations", on_delete=models.CASCADE, null=True, blank=True)
     paired = models.BooleanField(default=False)
+    pending = models.BooleanField(default=False)
+    initiator = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="donation_initiated", on_delete=models.SET_NULL, null=True, blank=True)
 
     def __str__(self):
         return f"Donation by {self.user.username}"
@@ -39,6 +41,9 @@ class Request(models.Model):
     date_added = models.DateTimeField(auto_now_add=True)
     donation = models.ForeignKey(Donation, related_name="requests", on_delete=models.CASCADE, null=True, blank=True)
     paired = models.BooleanField(default=False)
+    pending = models.BooleanField(default=False)
+    initiator = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="request_initiated", on_delete=models.SET_NULL, null=True, blank=True)
+
 
     def __str__(self):
         return f"Request by {self.user.username} for {self.meal.name} from {self.restaurant.name}"
