@@ -160,6 +160,7 @@ def pair_donation(request, donation_id):
     messages.success(request, "Pair request sent. Waiting for confirmation.")
     return redirect("dashboard")
 
+
 @login_required
 def accept_pair(request, object_type, object_id):
     # Get the object and its other side
