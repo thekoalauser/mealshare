@@ -1,24 +1,92 @@
 {% extends "mealshare/base.html" %}
 {% load static %}
 {% block content %}
-<h1>{{ user.username }}</h1>
+
+<h1>{{ user.display_name }}</h1>
+
+{# Show the fixed, Google-provided name #}
+<p>
+  Account name (from Google):
+  {% if user.get_full_name %}
+    {{ user.get_full_name }}
+  {% else %}
+    {{ user.username }}
+  {% endif %}
+</p>
+
+<p>Username: {{ user.username }}</p>
 <p>Email: {{ user.email }}</p>
 
 <div style="margin:1rem 0;">
   <h3>Profile Photo</h3>
   {% if user.profile_image %}
-  <img src="{{ user.profile_image.url }}" alt="Profile photo"
-       style="width:140px;height:140px;object-fit:cover;border-radius:50%;">
+    <img src="{{ user.profile_image.url }}" alt="Profile photo"
+         style="width:140px;height:140px;object-fit:cover;border-radius:50%;">
   {% else %}
-  <img src="{% static 'img/profile-placeholder.png' %}" alt="No photo"
-       style="width:140px;height:140px;object-fit:cover;border-radius:50%;opacity:.7;">
+    <img src="{% static 'img/profile-placeholder.png' %}" alt="No photo"
+         style="width:140px;height:140px;object-fit:cover;border-radius:50%;opacity:.7;">
   {% endif %}
+  <p style="font-size: 0.9rem; color: #555; margin-top: 0.5rem;">
+    You cannot change your Google name here.
+    Set a nickname/handle if you want a different name to appear in the app.
+  </p>
 </div>
 
-<form action="{% url 'profile-photo' %}" method="post" enctype="multipart/form-data">
+{% if messages %}
+  <div style="margin: 0.5rem 0;">
+    {% for message in messages %}
+      <div style="
+        padding: 0.5rem 0.75rem;
+        margin-bottom: 0.25rem;
+        border-radius: 4px;
+        background-color:
+          {% if message.tags == 'success' %}#d1e7dd
+          {% elif message.tags == 'error' or message.tags == 'danger' %}#f8d7da
+          {% else %}#e2e3e5{% endif %};
+        color: #000;
+      ">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<form action="{% url 'profile' %}" method="post" enctype="multipart/form-data"
+      style="margin-top: 1rem; max-width: 500px;">
   {% csrf_token %}
-  {{ form.profile_image }}
-  <button type="submit">Upload</button>
+
+  <div style="margin-bottom: 0.75rem;">
+    <label style="display:block;font-weight:bold;">
+      Nickname / Handle
+    </label>
+    {{ form.nickname }}
+  </div>
+
+  <div style="margin-bottom: 0.75rem;">
+    <label style="display:block;font-weight:bold;">
+      Short bio
+    </label>
+    {{ form.bio }}
+  </div>
+
+  <div style="margin-bottom: 0.75rem;">
+    <label style="display:block;font-weight:bold;">
+      Sustainability interests
+    </label>
+    {{ form.sustainability_interests }}
+  </div>
+
+  <div style="margin-bottom: 0.75rem;">
+    <label style="display:block;font-weight:bold;">
+      Profile image
+    </label>
+    {{ form.profile_image }}
+    <div style="font-size: 0.85rem; color: #555;">
+      Accepted types: JPG, JPEG, PNG, WEBP. Max 5 MB.
+    </div>
+  </div>
+
+  <button type="submit" style="margin-top: 0.5rem;">Save profile</button>
 </form>
 
 <a href="/messaging/select_users/">
