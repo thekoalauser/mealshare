@@ -18,6 +18,13 @@
         <small class="text-muted">{{ donation.date_added }}</small>
       </div>
       <h2 class="article-title">Donation</h2>
+        {% if donation.image %}
+        <div class="mt-2">
+          <img src="{{ donation.image.url }}"
+               alt="Donation image"
+               style="max-width: 250px; border-radius: 8px;">
+        </div>
+        {% endif %}
       <div class="text-right mt-2">
         {% if donation.paired %}
           <button class="btn btn-danger">Paired</button>
@@ -45,6 +52,13 @@
         Restaurant: {{ req.meal.restaurant }}<br>
         Meal: {{ req.meal.name }}
       </p>
+      {% if req.image %}
+      <div class="mt-2">
+        <img src="{{ req.image.url }}"
+             alt="Requested meal image"
+             style="max-width: 250px; border-radius: 8px;">
+      </div>
+      {% endif %}
       <div class="text-right mt-2">
         {% if req.paired %}
           <button class="btn btn-danger">Paired</button>
