@@ -44,6 +44,7 @@ urlpatterns = [
     path("logout/", user_views.logout_view, name="logout"),
     path("profile/", user_views.profile, name="profile"),
     path("profile/photo/", user_views.upload_profile_photo, name="profile-photo"),
+    path("profile/delete/", user_views.delete_profile, name="delete-profile"),
     path("dashboard/", user_views.user_dashboard, name="dashboard"),
     path("select_restaurant/", user_views.select_restaurant, name="select-restaurant"),
     path("select_meal/<int:restaurant_id>/", user_views.select_meal, name="select-meal"),

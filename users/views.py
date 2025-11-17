@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.http import HttpResponseNotAllowed
 
 from mealshare.models import Donation, Request, Meal, Restaurant
 from .forms import ProfileImageForm
@@ -60,6 +61,25 @@ def upload_profile_photo(request):
         else:
             messages.error(request, "There was a problem with your upload.")
     return redirect("profile")
+
+@login_required
+def delete_profile(request):
+    """
+    Deletes the currently logged-in user's account.
+    POST only. Logs the user out, deletes the CustomUser, then
+    redirects to the home page.
+    """
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+
+    user = request.user
+    display_name = user.display_name
+
+    logout(request)
+    user.delete()
+
+    messages.success(request, f"Account for {display_name} has been deleted.")
+    return redirect("mealshare-home")
 
 
 @login_required
