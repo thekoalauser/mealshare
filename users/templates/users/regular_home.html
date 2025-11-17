@@ -76,7 +76,7 @@
             {{ donation.user.display_name }} Donation Available <br>
 
             {% if donation.paired %}
-              <a href="#"
+              <a href="{% url 'create_chat' donation.id donation.request.id%}"
                 class="badge bg-success float-end text-dark text-decoration-none">
                 Paired! Click to chat!
               </a>
@@ -111,7 +111,7 @@
             {{ request.user.display_name }} / {{ request.restaurant }} - {{ request.meal }} <br>
 
             {% if request.paired %}
-              <a href="#"
+              <a href="{%url 'create_chat' request.id request.donation.id %}"
                 class="badge bg-success float-end text-dark text-decoration-none">
                 Paired! Click to chat!
               </a>
