@@ -4,7 +4,6 @@ __pycache__/
 *.pyc
 
 # Django files
-db.sqlite3
 *.log
 /staticfiles/
 /media/
