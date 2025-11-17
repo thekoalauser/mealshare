@@ -1,17 +1,16 @@
-{% extends "mealshare/base.html" %}
-
-{% block content %}
-<h1>Choose a Meal from {{ restaurant.name }}</h1>
-
-<form method="POST">
+<form method="POST" enctype="multipart/form-data">
   {% csrf_token %}
   <label for="meal">Meal:</label>
   <select id="meal" name="meal">
     {% for meal in meals %}
-      <option value="{{ meal.id }}">{{ meal.name }}</option>
+    <option value="{{ meal.id }}">{{ meal.name }}</option>
     {% endfor %}
   </select>
 
+  <div class="mt-3">
+    <label for="id_image">Upload an image (optional):</label>
+    <input type="file" name="image" id="id_image" accept="image/*" class="form-control-file">
+  </div>
+
   <button type="submit" class="btn btn-primary mt-2">Request Meal</button>
 </form>
-{% endblock content %}

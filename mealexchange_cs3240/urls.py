@@ -46,6 +46,7 @@ urlpatterns = [
     path("profile/photo/", user_views.upload_profile_photo, name="profile-photo"),
     path("profile/delete/", user_views.delete_profile, name="delete-profile"),
     path("dashboard/", user_views.user_dashboard, name="dashboard"),
+    path("donate/", user_views.donate_meal, name="donate-meal"),
     path("select_restaurant/", user_views.select_restaurant, name="select-restaurant"),
     path("select_meal/<int:restaurant_id>/", user_views.select_meal, name="select-meal"),
     path('messaging/', include('messaging.urls')),

@@ -1,0 +1,17 @@
+{% extends "mealshare/base.html" %}
+
+{% block content %}
+<h1>Donate a Meal</h1>
+<p>You can optionally upload an image for your donation.</p>
+
+<form method="POST" enctype="multipart/form-data">
+  {% csrf_token %}
+
+  <div class="form-group">
+    <label for="id_image">Upload an image (optional):</label>
+    <input type="file" name="image" id="id_image" accept="image/*" class="form-control-file">
+  </div>
+
+  <button type="submit" class="btn btn-primary mt-2">Confirm Donation</button>
+</form>
+{% endblock content %}

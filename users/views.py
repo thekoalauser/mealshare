@@ -94,13 +94,15 @@ def user_dashboard(request):
         return render(request, 'users/admin_home.html', context)
     else:
         if request.method == "POST" and "donate" in request.POST:
-            num_donations = Donation.objects.filter(user=request.user).count()
-            if num_donations >= 2:
-                messages.error(request, "You already have 2 donations. You cannot donate more.")
-            else:
-                Donation.objects.create(user=request.user)
-                messages.success(request, "Donation created!")
-            return redirect("dashboard")
+            # num_donations = Donation.objects.filter(user=request.user).count()
+            # if num_donations >= 2:
+            #     messages.error(request, "You already have 2 donations. You cannot donate more.")
+            # else:
+            #     Donation.objects.create(user=request.user)
+            #     messages.success(request, "Donation created!")
+            # return redirect("dashboard")
+            return redirect("donate-meal")
+
 
         return render(request, 'users/regular_home.html', context)
 
@@ -134,10 +136,13 @@ def select_meal(request, restaurant_id):
         meal_id = request.POST.get("meal")
         meal_obj = get_object_or_404(Meal, id=meal_id)
 
+        image = request.FILES.get("image")
+
         Request.objects.create(
             user=request.user,
             restaurant=restaurant,
-            meal=meal_obj
+            meal=meal_obj,
+            image=image,
         )
         return redirect("dashboard")
 
@@ -250,3 +255,24 @@ def accept_pair(request, object_type, object_id):
 
     messages.success(request, "Pairing confirmed!")
     return redirect("dashboard")
+
+
+@login_required
+def donate_meal(request):
+    if request.method == "POST":
+        num_donations = Donation.objects.filter(user=request.user).count()
+        if num_donations >= 2:
+            messages.error(request, "You already have 2 donations. You cannot donate more.")
+            return redirect("dashboard")
+
+        image = request.FILES.get("image")
+
+        Donation.objects.create(
+            user=request.user,
+            image=image,
+        )
+        messages.success(request, "Donation created!")
+        return redirect("dashboard")
+
+
+    return render(request, "users/donate_meal.html")

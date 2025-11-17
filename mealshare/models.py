@@ -1,6 +1,7 @@
 from django.db import models
 from django.conf import settings
 from django.utils import timezone
+from django.core.validators import FileExtensionValidator
 
 class UploadTest(models.Model):
     image = models.ImageField(upload_to="uploads/")
@@ -8,6 +9,10 @@ class UploadTest(models.Model):
 
     def __str__(self):
         return f"Upload {self.id}"
+
+def meal_image_upload_to(instance, filename):
+    user_id = instance.user.id if instance.user_id else "anon"
+    return f"meal_images/user_{user_id}/{filename}"
 
 # Create your models here.
 class Restaurant(models.Model):
@@ -30,6 +35,13 @@ class Donation(models.Model):
     pending = models.BooleanField(default=False)
     initiator = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="donation_initiated", on_delete=models.SET_NULL, null=True, blank=True)
 
+    image = models.ImageField(
+        upload_to=meal_image_upload_to,
+        blank=True,
+        null=True,
+        validators=[FileExtensionValidator(allowed_extensions=["jpg", "jpeg", "png", "webp"])],
+    )
+
     def __str__(self):
         return f"Donation by {self.user.username}"
 
@@ -44,6 +56,12 @@ class Request(models.Model):
     pending = models.BooleanField(default=False)
     initiator = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="request_initiated", on_delete=models.SET_NULL, null=True, blank=True)
 
+    image = models.ImageField(
+        upload_to=meal_image_upload_to,
+        blank=True,
+        null=True,
+        validators=[FileExtensionValidator(allowed_extensions=["jpg", "jpeg", "png", "webp"])],
+    )
 
     def __str__(self):
         return f"Request by {self.user.username} for {self.meal.name} from {self.restaurant.name}"
