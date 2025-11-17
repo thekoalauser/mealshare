@@ -26,6 +26,8 @@ class CustomUser(AbstractUser):
         validators=[FileExtensionValidator(allowed_extensions=["jpg", "jpeg", "png", "webp"])],
     )
 
+    onboarding_complete = models.BooleanField(default=False)
+
     def save(self, *args, **kwargs):
         self.is_staff = self.user_type == 'admin'
         super().save(*args, **kwargs)

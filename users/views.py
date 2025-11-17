@@ -3,6 +3,7 @@ from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import HttpResponseNotAllowed
+from django.db.models import Q
 
 from mealshare.models import Donation, Request, Meal, Restaurant
 from .forms import ProfileImageForm
@@ -84,29 +85,62 @@ def delete_profile(request):
 
 @login_required
 def user_dashboard(request):
+    # Handle onboarding completion first
+    if request.method == "POST" and "complete_onboarding" in request.POST:
+        request.user.onboarding_complete = True
+        request.user.save(update_fields=["onboarding_complete"])
+        messages.success(request, "You are all set to use MealShare.")
+        return redirect("dashboard")
+
+    # base querysets
+    donations_qs = Donation.objects.select_related("user")
+    requests_qs = Request.objects.select_related("user")
+
+
+    kind = request.GET.get("kind", "all")  # "all", "donations", "requests"
+    q = request.GET.get("q", "").strip()
+
+    # search by user (nickname / first / last / username)
+    if q:
+        user_filter = (
+            Q(user__nickname__icontains=q) |
+            Q(user__first_name__icontains=q) |
+            Q(user__last_name__icontains=q) |
+            Q(user__username__icontains=q)
+        )
+        donations_qs = donations_qs.filter(user_filter)
+        requests_qs = requests_qs.filter(user_filter)
+
+    # type filter (donations vs requests)
+    if kind == "donations":
+        requests_qs = requests_qs.none()
+    elif kind == "requests":
+        donations_qs = donations_qs.none()
+    # if "all", show both
+
+    show_onboarding = not request.user.onboarding_complete
+
     context = {
-        'donations': Donation.objects.all(),
-        'requests': Request.objects.all(),
-        'meals': Meal.objects.all(),
-        'restaurants': Restaurant.objects.all(),
-        'user_id': request.user.id 
+        "donations": donations_qs,
+        "requests": requests_qs,
+        "filter_kind": kind,
+        "search_query": q,
+        "show_onboarding": show_onboarding,
     }
+
     if request.user.is_staff:
-        return render(request, 'users/admin_home.html', context)
+        return render(request, "users/admin_home.html", context)
     else:
         if request.method == "POST" and "donate" in request.POST:
-            # num_donations = Donation.objects.filter(user=request.user).count()
-            # if num_donations >= 2:
-            #     messages.error(request, "You already have 2 donations. You cannot donate more.")
-            # else:
-            #     Donation.objects.create(user=request.user)
-            #     messages.success(request, "Donation created!")
-            # return redirect("dashboard")
-            return redirect("donate-meal")
+            num_donations = Donation.objects.filter(user=request.user).count()
+            if num_donations >= 2:
+                messages.error(request, "You already have 2 donations. You cannot donate more.")
+            else:
+                Donation.objects.create(user=request.user)
+                messages.success(request, "Donation created!")
+            return redirect("dashboard")
 
-
-        return render(request, 'users/regular_home.html', context)
-
+        return render(request, "users/regular_home.html", context)
 
 @login_required
 def select_restaurant(request):

@@ -2,6 +2,167 @@
 {% block content %}
   <h1>Welcome to MealShare</h1>
   <p>Your platform for sharing meals.</p>
+
+  {# Onboarding overlay for first-time users #}
+  {% if show_onboarding %}
+  <form id="onboarding-complete-form" method="post" style="display:none;">
+    {% csrf_token %}
+    <input type="hidden" name="complete_onboarding" value="1">
+  </form>
+
+  <div id="onboarding-overlay" style="
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;">
+    <div style="
+          background: white;
+          padding: 1.5rem;
+          max-width: 480px;
+          width: 90%;
+          border-radius: 8px;
+          box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+
+      <div id="onboarding-step-1" class="onboarding-step">
+        <h2>Welcome to MealShare</h2>
+        <p>
+          This app helps students donate unused meals and request a meal when needed.
+        </p>
+        <p>
+          You will see open donations and requests on this page, as well as your own activity in the sidebar.
+        </p>
+      </div>
+
+      <div id="onboarding-step-2" class="onboarding-step" style="display:none;">
+        <h2>Donating and Requesting</h2>
+        <p>
+          Use the "Donate a Meal" button to offer a meal, or "Request a Meal" to select a restaurant and meal.
+        </p>
+        <p>
+          The list below shows all donations and requests. You can use the filter and search controls to focus on what you need.
+        </p>
+      </div>
+
+      <div id="onboarding-step-3" class="onboarding-step" style="display:none;">
+        <h2>Your profile</h2>
+        <p>
+          Visit your profile to set a nickname, write a short bio, and list your sustainability interests.
+        </p>
+        <p>
+          Your nickname is what other students see on this page instead of your full name.
+        </p>
+      </div>
+
+      <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
+        <button type="button" id="onboarding-skip">Skip</button>
+        <div>
+          <button type="button" id="onboarding-back" style="margin-right: 0.5rem; display:none;">
+            Back
+          </button>
+          <button type="button" id="onboarding-next">
+            Next
+          </button>
+          <button type="button" id="onboarding-finish" style="display:none;">
+            Finish
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var current = 1;
+      var total = 3;
+
+      function showStep(n) {
+        for (var i = 1; i <= total; i++) {
+          var step = document.getElementById("onboarding-step-" + i);
+          if (step) {
+            step.style.display = (i === n) ? "block" : "none";
+          }
+        }
+        var backBtn = document.getElementById("onboarding-back");
+        var nextBtn = document.getElementById("onboarding-next");
+        var finishBtn = document.getElementById("onboarding-finish");
+
+        if (backBtn) {
+          backBtn.style.display = (n > 1) ? "inline-block" : "none";
+        }
+        if (nextBtn) {
+          nextBtn.style.display = (n < total) ? "inline-block" : "none";
+        }
+        if (finishBtn) {
+          finishBtn.style.display = (n === total) ? "inline-block" : "none";
+        }
+      }
+
+      function completeOnboarding() {
+        var form = document.getElementById("onboarding-complete-form");
+        if (form) {
+          form.submit();
+        }
+      }
+
+      var nextBtn = document.getElementById("onboarding-next");
+      var backBtn = document.getElementById("onboarding-back");
+      var finishBtn = document.getElementById("onboarding-finish");
+      var skipBtn = document.getElementById("onboarding-skip");
+
+      if (nextBtn) {
+        nextBtn.addEventListener("click", function() {
+          if (current < total) {
+            current += 1;
+            showStep(current);
+          }
+        });
+      }
+      if (backBtn) {
+        backBtn.addEventListener("click", function() {
+          if (current > 1) {
+            current -= 1;
+            showStep(current);
+          }
+        });
+      }
+      if (finishBtn) {
+        finishBtn.addEventListener("click", function() {
+          completeOnboarding();
+        });
+      }
+      if (skipBtn) {
+        skipBtn.addEventListener("click", function() {
+          completeOnboarding();
+        });
+      }
+
+      showStep(current);
+    })();
+  </script>
+  {% endif %}
+
+  <form method="get" style="margin: 1rem 0;">
+    <label>Filter:</label>
+
+    <select name="kind">
+      <option value="all" {% if filter_kind == "all" %}selected{% endif %}>Show All</option>
+      <option value="donations" {% if filter_kind == "donations" %}selected{% endif %}>
+        Donations
+      </option>
+      <option value="requests" {% if filter_kind == "requests" %}selected{% endif %}>
+        Requests
+      </option>
+    </select>
+
+    <label style="margin-left: 1rem;">Search User:</label>
+    <input type="text" name="q" value="{{ search_query|default:'' }}" placeholder="Name">
+
+    <button type="submit">Apply</button>
+  </form>
+
   <form method="POST">
       {% csrf_token %}
       <button type="submit" name="donate" class="btn btn-primary mt-2">
@@ -75,87 +236,4 @@
   {% endfor %}
 {% endblock content %}
 
-{% block sidebar %}
-<div class="content-section">
-  <h3>Your Meals</h3>
-
-  <p class='text-muted'>Donated:
-    <ul class="list-group">
-      {% for donation in donations %}
-        {% if donation.user == user %}
-          <li
-            class="list-group-item d-block
-              {% if donation.paired %}list-group-item-primary{% else %}list-group-item-light{% endif %}"
-          >
-            {{ donation.user.display_name }} Donation Available <br>
-
-              {% if donation.paired %}
-              <a href="{% url 'create_chat' donation.id donation.request.id%}"
-                class="badge bg-success float-end text-dark text-decoration-none">
-                Paired! Click to chat!&nbsp;
-                {% if donation.user.id == user_id or donation.initiator.id == user_id and donation.last_messager.id != user_id %}
-                  <span class="position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle">
-                  </span>
-                {% endif %}
-              </a>
-            {% elif donation.pending and user == donation.user and user != donation.initiator %}
-              <!-- Accept button for donation initiated by someone else -->
-              <a href="{% url 'accept_pair' 'donation' donation.id %}"
-                 class="btn btn-sm btn-warning float-end ms-2">
-                 Pending - Accept
-              </a>
-            {% elif donation.pending %}
-              <span class="badge bg-warning float-end">Pending</span>
-            {% endif %}
-
-            {% if not donation.paired and not donation.pending %}
-              <!-- Pair button if available -->
-              <span class="badge bg-success float-end">Waiting for Donation</span>
-            {% endif %}
-          </li>
-        {% endif %}
-      {% endfor %}
-    </ul>
-  </p>
-
-  <p class='text-muted'>Requested:
-    <ul class="list-group">
-      {% for request in requests %}
-        {% if request.user == user %}
-          <li
-            class="list-group-item d-block
-              {% if request.paired %}list-group-item-primary{% else %}list-group-item-light{% endif %}"
-          >
-            {{ request.user.display_name }} / {{ request.restaurant }} - {{ request.meal }} <br>
-
-            {% if request.paired %}
-              <a href="{%url 'create_chat' request.donation.id request.id %}"
-                class="badge bg-success float-end text-dark text-decoration-none">
-                Paired! Click to chat!&nbsp;
-                {% if request.user.id == user_id or request.initiator.id == user_id and request.last_messager.id != user_id %}
-                  <span class="position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle">
-                  </span>
-                {% endif %}
-              </a>
-            {% elif request.pending and user == request.user and user != request.initiator %}
-              <!-- Accept button for request initiated by someone else -->
-              <a href="{% url 'accept_pair' 'request' request.id %}"
-                 class="btn btn-sm btn-warning float-end ms-2">
-                 Pending - Accept
-              </a>
-            {% elif request.pending %}
-              <span class="badge bg-warning float-end">Pending</span>
-            {% endif %}
-
-            {% if not request.paired and not request.pending %}
-              <!-- Pair button if available -->
-              <span class="badge bg-success float-end">Waiting for Donation</span>
-            {% endif %}
-          </li>
-        {% endif %}
-      {% endfor %}
-    </ul>
-  </p>
-
-</div>
-{% endblock sidebar %}
+{# keep your existing sidebar block below unchanged #}
