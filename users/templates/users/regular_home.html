@@ -89,10 +89,14 @@
           >
             {{ donation.user.display_name }} Donation Available <br>
 
-            {% if donation.paired %}
-              <a href="#"
+              {% if donation.paired %}
+              <a href="{% url 'create_chat' donation.id donation.request.id%}"
                 class="badge bg-success float-end text-dark text-decoration-none">
-                Paired! Click to chat!
+                Paired! Click to chat!&nbsp;
+                {% if donation.user.id == user_id or donation.initiator.id == user_id and donation.last_messager.id != user_id %}
+                  <span class="position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle">
+                  </span>
+                {% endif %}
               </a>
             {% elif donation.pending and user == donation.user and user != donation.initiator %}
               <!-- Accept button for donation initiated by someone else -->
@@ -125,9 +129,13 @@
             {{ request.user.display_name }} / {{ request.restaurant }} - {{ request.meal }} <br>
 
             {% if request.paired %}
-              <a href="#"
+              <a href="{%url 'create_chat' request.donation.id request.id %}"
                 class="badge bg-success float-end text-dark text-decoration-none">
-                Paired! Click to chat!
+                Paired! Click to chat!&nbsp;
+                {% if request.user.id == user_id or request.initiator.id == user_id and request.last_messager.id != user_id %}
+                  <span class="position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle">
+                  </span>
+                {% endif %}
               </a>
             {% elif request.pending and user == request.user and user != request.initiator %}
               <!-- Accept button for request initiated by someone else -->

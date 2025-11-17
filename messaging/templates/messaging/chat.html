@@ -1,10 +1,25 @@
+
+<div id="participants-box" 
+     style="padding:10px; border:1px solid #ccc; margin-bottom:10px; background:#f8f8f8; border-radius:5px;">
+  <strong>Chat:</strong>
+  {% for user in participants %}
+      <span style="margin-right: 10px;">{{ user.username }}</span>
+  {% endfor %}
+</div>
+
 <div id="chat-box" style="height:300px; overflow-y:auto; border:1px solid #ccc; padding:10px;">
   <!-- Messages will be loaded here -->
 </div>
 
-<form id="message-form">
+<form id="message-form" style="display: flex; align-items: center; gap: 10px;">
   <input type="text" id="message-input" placeholder="Type your message..." autocomplete="off">
   <button type="submit">Send</button>
+
+   <a href="{% url 'complete_donation' chat_id %}" 
+     class="btn" 
+     style="margin-left:auto; background-color:#28a745; color:white; border:none; padding:0.5rem 1rem; border-radius:4px; text-decoration:none;">
+    Complete Donation
+  </a>
 </form>
 
 <script>

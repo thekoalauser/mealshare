@@ -5,9 +5,12 @@ from .models import Chat
 import json 
 from django.contrib.auth.decorators import login_required
 from users.models import CustomUser as User
+from mealshare.models import Donation, Request
+from django.utils import timezone 
 
 def chat_api(request, chat_id):
     if request.method == 'GET':
+        chat = get_object_or_404(Chat, id=chat_id)
         messages = Message.objects.filter(chat_id=chat_id).order_by('time').values('sender__username', 'text')
         return JsonResponse(list(messages), safe=False)
 
@@ -16,10 +19,52 @@ def chat_api(request, chat_id):
         chat_id = data.get('chat_id')
         chat = get_object_or_404(Chat, id=chat_id)
         Message.objects.create(chat=chat, sender=request.user, text=data.get('content'))
+        chat.updated = timezone.now()
+        chat.donation.last_messager = request.user
+        chat.request.las_messager = request.user
+        chat.save()
         return JsonResponse({'status': 'success'})
 
 def enter_chat(request, chat_id):
-    return render(request, 'messaging/chat.html', {'chat_id': chat_id})
+    chat = get_object_or_404(Chat, id=chat_id)
+    participants = chat.participants.exclude(id=request.user.id)
+    return render(request, 'messaging/chat.html', {'chat_id': chat_id, 'participants': participants})
+
+def complete_donation(request, chat_id):
+    chat = get_object_or_404(Chat, id = chat_id)
+    print(chat.donation)
+    print(chat.request)
+    chat.donation.delete()
+    chat.request.delete()
+    chat.delete()
+    return redirect('/dashboard/')
+
+def create_chat(request, d_id, r_id):
+    d = get_object_or_404(Donation, id=d_id)
+    print(d_id)
+    print(r_id)
+    r = get_object_or_404(Request, id=r_id)
+    users = [d.user, r.user]
+
+    existing_chat = None
+    for chat in Chat.objects.all():
+        if set(chat.participants.all()) == set(users):
+            existing_chat = chat
+            existing_chat.donation = d
+            existing_chat.request = r
+            existing_chat.save()
+            break
+
+    # If none found, create a new one
+    if not existing_chat:
+        existing_chat = Chat.objects.create()
+        existing_chat.participants.set(users)
+        existing_chat.donation = d
+        existing_chat.request = r
+        existing_chat.save()
+
+
+    return redirect('enter_chat', chat_id=existing_chat.id)
 
 @login_required
 def select_users_for_chat(request):

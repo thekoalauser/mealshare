@@ -89,6 +89,7 @@ def user_dashboard(request):
         'requests': Request.objects.all(),
         'meals': Meal.objects.all(),
         'restaurants': Restaurant.objects.all(),
+        'user_id': request.user.id 
     }
     if request.user.is_staff:
         return render(request, 'users/admin_home.html', context)
