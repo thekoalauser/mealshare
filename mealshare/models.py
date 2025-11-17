@@ -29,6 +29,7 @@ class Donation(models.Model):
     paired = models.BooleanField(default=False)
     pending = models.BooleanField(default=False)
     initiator = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="donation_initiated", on_delete=models.SET_NULL, null=True, blank=True)
+    last_messager = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="last_sender", on_delete=models.SET_NULL, null=True, blank=True)
 
     def __str__(self):
         return f"Donation by {self.user.username}"
