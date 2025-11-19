@@ -1,33 +1,13 @@
 {%extends "mealshare/base.html"%}
 {%block content%}
   <h1>Admin Page</h1>
-  <button><a href="#">See Website Data</a></button>
   <button><a href="#">View Users</a></button>
-    {% for donation in donations %}
-    <article class="media content-section">
-      <div class="media-body">
-        <div class="article-metadata">
-          <a class="mr-2" href="#">{{ donation.user.username }}</a>
-          <small class="text-muted">{{ donation.date_added }}</small>
-        </div>
-        <h2><a class="article-title" href="#">Donated Meal</a></h2>
-      </div>
-    </article>  
-  {% endfor %}
+  <button><a href="#">Flagged Data</a></button>
+
 {%endblock content%}
 
 {%block sidebar%}
   <div class="content-section">
-    <h3>App Info:</h3>
-    <p class='text-muted'>Meals Donated:
-      <ul class="list-group">
-        <li class="list-group-item list-group-item-light">numMeals</li> 
-      </ul>
-    </p>
-    <p class='text-muted'>Meals Requested:
-      <ul class="list-group">
-        <li class="list-group-item list-group-item-light">numRequests</li>
-      </ul>
-    </p>
+    <h3>If you need to put anything here you can</h3>
   </div>
 {%endblock sidebar%}

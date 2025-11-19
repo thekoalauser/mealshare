@@ -163,12 +163,9 @@
     <button type="submit">Apply</button>
   </form>
 
-  <form method="POST">
-      {% csrf_token %}
-      <button type="submit" name="donate" class="btn btn-primary mt-2">
-          Donate a Meal
-      </button>
-  </form>
+  <a href="{% url 'donate-meal' %}" class="btn btn-primary mt-2">
+    Donate a Meal
+  </a>
   <button><a href="{% url 'select-restaurant' %}">Request a Meal</a></button>
 
   {% for donation in donations %}
@@ -236,4 +233,87 @@
   {% endfor %}
 {% endblock content %}
 
-{# keep your existing sidebar block below unchanged #}
+{% block sidebar %}
+<div class="content-section">
+  <h3>Your Meals</h3>
+
+  <p class='text-muted'>Donated:
+    <ul class="list-group">
+      {% for donation in donations %}
+        {% if donation.user == user %}
+          <li
+            class="list-group-item d-block
+              {% if donation.paired %}list-group-item-primary{% else %}list-group-item-light{% endif %}"
+          >
+            {{ donation.user.display_name }} Donation Available <br>
+
+              {% if donation.paired %}
+              <a href="{% url 'create_chat' donation.id donation.request.id%}"
+                class="badge bg-success float-end text-dark text-decoration-none">
+                Paired! Click to chat!&nbsp;
+                {% if donation.user.id == user_id or donation.initiator.id == user_id and donation.last_messager.id != user_id %}
+                  <span class="position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle">
+                  </span>
+                {% endif %}
+              </a>
+            {% elif donation.pending and user == donation.user and user != donation.initiator %}
+              <!-- Accept button for donation initiated by someone else -->
+              <a href="{% url 'accept_pair' 'donation' donation.id %}"
+                 class="btn btn-sm btn-warning float-end ms-2">
+                 Pending - Accept
+              </a>
+            {% elif donation.pending %}
+              <span class="badge bg-warning float-end">Pending</span>
+            {% endif %}
+
+            {% if not donation.paired and not donation.pending %}
+              <!-- Pair button if available -->
+              <span class="badge bg-success float-end">Waiting for Donation</span>
+            {% endif %}
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </p>
+
+  <p class='text-muted'>Requested:
+    <ul class="list-group">
+      {% for request in requests %}
+        {% if request.user == user %}
+          <li
+            class="list-group-item d-block
+              {% if request.paired %}list-group-item-primary{% else %}list-group-item-light{% endif %}"
+          >
+            {{ request.user.display_name }} / {{ request.restaurant }} - {{ request.meal }} <br>
+
+            {% if request.paired %}
+              <a href="{%url 'create_chat' request.donation.id request.id %}"
+                class="badge bg-success float-end text-dark text-decoration-none">
+                Paired! Click to chat!&nbsp;
+                {% if request.user.id == user_id or request.initiator.id == user_id and request.last_messager.id != user_id %}
+                  <span class="position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle">
+                  </span>
+                {% endif %}
+              </a>
+            {% elif request.pending and user == request.user and user != request.initiator %}
+              <!-- Accept button for request initiated by someone else -->
+              <a href="{% url 'accept_pair' 'request' request.id %}"
+                 class="btn btn-sm btn-warning float-end ms-2">
+                 Pending - Accept
+              </a>
+            {% elif request.pending %}
+              <span class="badge bg-warning float-end">Pending</span>
+            {% endif %}
+
+            {% if not request.paired and not request.pending %}
+              <!-- Pair button if available -->
+              <span class="badge bg-success float-end">Waiting for Donation</span>
+            {% endif %}
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </p>
+
+</div>
+{% endblock sidebar %}
