@@ -40,6 +40,7 @@ urlpatterns = [
     path('upload/', mealshare_views.upload_file, name='upload_file'),
     #path('users/', include('users.urls')),  # if you have a users app urls.py
 
+
     # User-facing views
     path("logout/", user_views.logout_view, name="logout"),
     path("profile/", user_views.profile, name="profile"),
@@ -53,4 +54,9 @@ urlpatterns = [
     path("pair-request/<int:request_id>/", user_views.pair_request, name="pair_request"),
     path("pair-donation/<int:donation_id>/", user_views.pair_donation, name="pair_donation"),
     path("accept-pair/<str:object_type>/<int:object_id>/", user_views.accept_pair, name="accept_pair"),
+
+    #admin urls
+    path("app-admin/users/", user_views.admin_user_list, name="admin-user-list"),
+    path("app-admin/users/<int:user_id>/toggle/", user_views.toggle_suspension, name="admin-toggle-suspension"),
+
 ]

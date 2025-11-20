@@ -35,7 +35,12 @@
 
       // Clear and re-render messages
       chatBox.innerHTML = data.map(msg => `
-        <div><strong>${msg.sender__username}:</strong> ${msg.text}</div>
+        <div>
+            <strong>${msg.sender__username}:</strong> ${msg.text}
+            <button style="margin-left:10px;" onclick="flagMessage(${msg.id})">
+              Flag
+            </button>
+        </div>
       `).join('');
 
       // Keep scroll at bottom if it was there
@@ -76,4 +81,9 @@
     const parts = value.split(`; ${name}=`);
     if (parts.length === 2) return parts.pop().split(';').shift();
   }
+
+  function flagMessage(messageId) {
+      window.location.href = `/messaging/message/${messageId}/flag/`;
+  }
+
 </script>

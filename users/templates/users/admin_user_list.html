@@ -1,0 +1,28 @@
+{% extends "mealshare/base.html" %}
+
+{% block content %}
+<h1>Manage Users</h1>
+
+<table>
+  <tr>
+    <th>Username</th>
+    <th>Display Name</th>
+    <th>Type</th>
+    <th>Suspended?</th>
+    <th>Actions</th>
+  </tr>
+  {% for u in users %}
+  <tr>
+    <td>{{ u.username }}</td>
+    <td>{{ u.display_name }}</td>
+    <td>{{ u.user_type_label }}</td>
+    <td>{{ u.is_suspended }}</td>
+    <td>
+      <a href="{% url 'admin-toggle-suspension' u.id %}">
+        {% if u.is_suspended %}Reinstate{% else %}Suspend{% endif %}
+      </a>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

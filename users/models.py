@@ -28,6 +28,9 @@ class CustomUser(AbstractUser):
 
     onboarding_complete = models.BooleanField(default=False)
 
+    #MARK IF ACCOUNT IS SUSPENDED
+    is_suspended = models.BooleanField(default=False)
+
     def save(self, *args, **kwargs):
         self.is_staff = self.user_type == 'admin'
         super().save(*args, **kwargs)

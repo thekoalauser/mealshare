@@ -18,5 +18,17 @@ class Message(models.Model):
     text = models.TextField()
     time = models.DateTimeField(auto_now_add=True)
 
+    is_flagged = models.BooleanField(default=False)
+    flag_reason = models.TextField(blank=True)
+    flagged_by = models.ForeignKey(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="flags_made",
+    )
+    is_removed = models.BooleanField(default=False)
+
+
     def __str__(self):
         return f"{self.sender}: {self.text[:30]}"

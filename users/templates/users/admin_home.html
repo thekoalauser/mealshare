@@ -1,13 +1,21 @@
-{%extends "mealshare/base.html"%}
-{%block content%}
-  <h1>Admin Page</h1>
-  <button><a href="#">View Users</a></button>
-  <button><a href="#">Flagged Data</a></button>
+{% extends "mealshare/base.html" %}
 
-{%endblock content%}
+{% block content %}
+<h1>Admin Page</h1>
+<p>Welcome, {{ request.user.display_name }} ({{ request.user.user_type_label }})</p>
 
-{%block sidebar%}
-  <div class="content-section">
-    <h3>If you need to put anything here you can</h3>
-  </div>
-{%endblock sidebar%}
+<button>
+  <a href="{% url 'admin-user-list' %}">View Users</a>
+</button>
+
+<button>
+  <a href="{% url 'flagged-messages' %}">Flagged Messages</a>
+</button>
+{% endblock content %}
+
+{% block sidebar %}
+<div class="content-section">
+  <h3>Admin Tools</h3>
+  <p>Use these tools to manage users and review flagged chats.</p>
+</div>
+{% endblock sidebar %}

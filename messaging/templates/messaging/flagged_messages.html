@@ -1,0 +1,24 @@
+{% extends "mealshare/base.html" %}
+
+{% block content %}
+<h1>Flagged Messages</h1>
+
+{% if messages %}
+<ul>
+  {% for m in messages %}
+  <li style="margin-bottom: 1rem;">
+    <p><strong>Chat ID:</strong> {{ m.chat.id }}</p>
+    <p><strong>Sender:</strong> {{ m.sender.display_name }}</p>
+    <p><strong>Content:</strong> {{ m.text }}</p>
+    <p><strong>Flagged by:</strong> {{ m.flagged_by.display_name }}</p>
+    <p><strong>Reason:</strong> {{ m.flag_reason }}</p>
+
+    <a href="{% url 'edit-message' m.id %}">Edit</a> |
+    <a href="{% url 'remove-message' m.id %}">Remove</a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No flagged messages 🎉</p>
+{% endif %}
+{% endblock %}

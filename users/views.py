@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import logout
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from django.http import HttpResponseNotAllowed
 from django.db.models import Q
@@ -9,6 +9,12 @@ from mealshare.models import Donation, Request, Meal, Restaurant
 from .forms import ProfileImageForm
 from .models import CustomUser
 
+
+#admin required function
+def admin_required(view_func):
+    return user_passes_test(
+        lambda u: u.is_authenticated and u.is_staff
+    )(view_func)
 
 def logout_view(request):
     logout(request)
@@ -85,6 +91,11 @@ def delete_profile(request):
 
 @login_required
 def user_dashboard(request):
+
+    #if user is suspended, route them to suspended page
+    if request.user.is_suspended and not request.user.is_staff:
+        return render(request, "users/suspended.html")
+
     # Handle onboarding completion first
     if request.method == "POST" and "complete_onboarding" in request.POST:
         request.user.onboarding_complete = True
@@ -311,3 +322,27 @@ def donate_meal(request):
 
 
     return render(request, "users/donate_meal.html")
+
+
+
+@admin_required
+def admin_user_list(request):
+    #admin sees users  and their status
+    users = CustomUser.objects.all().order_by("username")
+    return render(request, "users/admin_user_list.html", {"users": users})
+
+#admin can suspend or reinstate user
+@admin_required
+def toggle_suspension(request, user_id):
+    user = get_object_or_404(CustomUser, id=user_id)
+
+    if user == request.user:
+        messages.error(request, "You cannot suspend your own account from this page.")
+        return redirect("admin-user-list")
+
+    user.is_suspended = not user.is_suspended
+    user.save(update_fields=["is_suspended"])
+
+    status = "suspended" if user.is_suspended else "reinstated"
+    messages.success(request, f"{user.display_name} has been {status}.")
+    return redirect("admin-user-list")

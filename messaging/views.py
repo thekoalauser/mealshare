@@ -1,17 +1,26 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import JsonResponse
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required, user_passes_test
 from .models import Message
 from .models import Chat
 import json 
 from django.contrib.auth.decorators import login_required
 from users.models import CustomUser as User
 from mealshare.models import Donation, Request
-from django.utils import timezone 
+from django.utils import timezone
+
+#admin required function
+def admin_required(view_func):
+    return user_passes_test(
+        lambda u: u.is_authenticated and u.is_staff
+    )(view_func)
+
 
 def chat_api(request, chat_id):
     if request.method == 'GET':
         chat = get_object_or_404(Chat, id=chat_id)
-        messages = Message.objects.filter(chat_id=chat_id).order_by('time').values('sender__username', 'text')
+        messages = Message.objects.filter(chat_id=chat_id, is_removed=False).order_by('time').values('id', 'sender__username', 'text')
         return JsonResponse(list(messages), safe=False)
 
     elif request.method == 'POST':
@@ -92,3 +101,51 @@ def select_users_for_chat(request):
         return redirect('enter_chat', chat_id=existing_chat.id)
 
     return render(request, 'messaging/select_users.html', {'users': all_users})
+
+
+#flag message (any user), alter message (admin)
+@login_required
+def flag_message(request, message_id):
+    message = get_object_or_404(Message, id=message_id)
+
+    if request.method == "POST":
+        reason = request.POST.get("reason", "").strip()
+        message.is_flagged = True
+        message.flag_reason = reason
+        message.flagged_by = request.user
+        message.save()
+
+        messages.success(request, "Message has been flagged for review.")
+        return redirect("enter_chat", chat_id=message.chat_id)
+
+    return render(request, "messaging/flag_message.html", {"message": message})
+
+
+@admin_required
+def flagged_messages(request):
+    flagged = Message.objects.filter(is_flagged=True).order_by("-time")
+    return render(request, "messaging/flagged_messages.html", {"messages": flagged})
+
+
+@admin_required
+def remove_message(request, message_id):
+    msg = get_object_or_404(Message, id=message_id)
+    msg.is_removed = True
+    msg.save(update_fields=["is_removed"])
+    messages.success(request, "Message removed.")
+    return redirect("flagged-messages")
+
+
+@admin_required
+def edit_message(request, message_id):
+    msg = get_object_or_404(Message, id=message_id)
+
+    if request.method == "POST":
+        new_text = request.POST.get("text", "").strip()
+        if new_text:
+            msg.text = new_text
+            msg.save(update_fields=["text"])
+            messages.success(request, "Message updated.")
+        return redirect("flagged-messages")
+
+    return render(request, "messaging/edit_message.html", {"message": msg})

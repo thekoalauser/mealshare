@@ -1,0 +1,13 @@
+{% extends "mealshare/base.html" %}
+{% block content %}
+<h1>Flag Message</h1>
+<p><strong>From:</strong> {{ message.sender.display_name }}</p>
+<p><strong>Content:</strong> {{ message.text }}</p>
+
+<form method="post">
+  {% csrf_token %}
+  <label for="reason">Reason (optional):</label><br>
+  <textarea id="reason" name="reason" rows="4" cols="50"></textarea><br><br>
+  <button type="submit">Submit Flag</button>
+</form>
+{% endblock %}
