@@ -123,15 +123,23 @@ def flag_message(request, message_id):
 
 @admin_required
 def flagged_messages(request):
-    flagged = Message.objects.filter(is_flagged=True).order_by("-time")
+    flagged = Message.objects.filter(
+        is_flagged=True,
+        is_removed=False
+    ).order_by("-time")
     return render(request, "messaging/flagged_messages.html", {"messages": flagged})
-
 
 @admin_required
 def remove_message(request, message_id):
     msg = get_object_or_404(Message, id=message_id)
     msg.is_removed = True
-    msg.save(update_fields=["is_removed"])
+
+    msg.is_flagged = False
+    msg.flag_reason = ""
+    msg.flagged_by = None
+
+    msg.save(update_fields=["is_removed", "is_flagged", "flag_reason", "flagged_by"])
+
     messages.success(request, "Message removed.")
     return redirect("flagged-messages")
 
@@ -144,8 +152,15 @@ def edit_message(request, message_id):
         new_text = request.POST.get("text", "").strip()
         if new_text:
             msg.text = new_text
-            msg.save(update_fields=["text"])
+
+            msg.is_flagged = False
+            msg.flag_reason = ""
+            msg.flagged_by = None
+
+            msg.save(update_fields=["text", "is_flagged", "flag_reason", "flagged_by"])
+
             messages.success(request, "Message updated.")
+
         return redirect("flagged-messages")
 
     return render(request, "messaging/edit_message.html", {"message": msg})
