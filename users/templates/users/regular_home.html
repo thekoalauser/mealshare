@@ -251,9 +251,11 @@
               <a href="{% url 'create_chat' donation.id donation.request.id%}"
                 class="badge bg-success float-end text-dark text-decoration-none">
                 Paired! Click to chat!&nbsp;
-                {% if donation.user.id == user_id or donation.initiator.id == user_id and donation.last_messager.id != user_id %}
-                  <span class="position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle">
-                  </span>
+                {% if donation.user.id == user_id or donation.initiator.id == user_id%}
+                  {% if donation.last_messager and donation.last_messager.id != user_id %}
+                    <span class="position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle">
+                    </span>
+                  {% endif %}
                 {% endif %}
               </a>
             {% elif donation.pending and user == donation.user and user != donation.initiator %}
@@ -290,9 +292,11 @@
               <a href="{%url 'create_chat' request.donation.id request.id %}"
                 class="badge bg-success float-end text-dark text-decoration-none">
                 Paired! Click to chat!&nbsp;
-                {% if request.user.id == user_id or request.initiator.id == user_id and request.last_messager.id != user_id %}
-                  <span class="position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle">
-                  </span>
+                {% if request.user.id == user_id or request.initiator.id == user_id%}
+                  {% if request.last_messager and request.last_messager.id != user_id %}
+                    <span class="position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle">
+                    </span>
+                  {% endif %}
                 {% endif %}
               </a>
             {% elif request.pending and user == request.user and user != request.initiator %}

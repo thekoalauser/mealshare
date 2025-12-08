@@ -137,6 +137,7 @@ def user_dashboard(request):
         "filter_kind": kind,
         "search_query": q,
         "show_onboarding": show_onboarding,
+        "user_id": request.user.id
     }
 
     if request.user.is_staff:

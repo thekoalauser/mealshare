@@ -34,7 +34,7 @@ class Donation(models.Model):
     paired = models.BooleanField(default=False)
     pending = models.BooleanField(default=False)
     initiator = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="donation_initiated", on_delete=models.SET_NULL, null=True, blank=True)
-    last_messager = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="last_sender", on_delete=models.SET_NULL, null=True, blank=True)
+    last_messager = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="last_sender_donation", on_delete=models.SET_NULL, null=True, blank=True)
 
     image = models.ImageField(
         upload_to=meal_image_upload_to,
@@ -56,6 +56,7 @@ class Request(models.Model):
     paired = models.BooleanField(default=False)
     pending = models.BooleanField(default=False)
     initiator = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="request_initiated", on_delete=models.SET_NULL, null=True, blank=True)
+    last_messager = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="last_sender_request", on_delete=models.SET_NULL, null=True, blank=True)
 
     image = models.ImageField(
         upload_to=meal_image_upload_to,

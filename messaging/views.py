@@ -9,6 +9,7 @@ from django.contrib.auth.decorators import login_required
 from users.models import CustomUser as User
 from mealshare.models import Donation, Request
 from django.utils import timezone
+from users.views import user_dashboard
 
 #admin required function
 def admin_required(view_func):
@@ -29,9 +30,17 @@ def chat_api(request, chat_id):
         chat = get_object_or_404(Chat, id=chat_id)
         Message.objects.create(chat=chat, sender=request.user, text=data.get('content'))
         chat.updated = timezone.now()
+
+        # update donation
         chat.donation.last_messager = request.user
-        chat.request.las_messager = request.user
-        chat.save()
+        chat.donation.save(update_fields=['last_messager'])
+
+        # update request
+        chat.request.last_messager = request.user
+        chat.request.save(update_fields=['last_messager'])
+
+        chat.save(update_fields=['updated'])
+
         return JsonResponse({'status': 'success'})
 
 def enter_chat(request, chat_id):
@@ -47,9 +56,9 @@ def complete_donation(request, chat_id):
         chat.donation.delete()
         chat.request.delete()
         chat.delete()
-        return redirect('/dashboard/')
+        return user_dashboard(request)
     except:
-        return redirect('/dashboard/')
+        return user_dashboard(request)
 
 def create_chat(request, d_id, r_id):
     d = get_object_or_404(Donation, id=d_id)
