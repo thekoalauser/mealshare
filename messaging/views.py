@@ -40,13 +40,16 @@ def enter_chat(request, chat_id):
     return render(request, 'messaging/chat.html', {'chat_id': chat_id, 'participants': participants})
 
 def complete_donation(request, chat_id):
-    chat = get_object_or_404(Chat, id = chat_id)
-    print(chat.donation)
-    print(chat.request)
-    chat.donation.delete()
-    chat.request.delete()
-    chat.delete()
-    return redirect('/dashboard/')
+    try:
+        chat = get_object_or_404(Chat, id = chat_id)
+        print(chat.donation)
+        print(chat.request)
+        chat.donation.delete()
+        chat.request.delete()
+        chat.delete()
+        return redirect('/dashboard/')
+    except:
+        return redirect('/dashboard/')
 
 def create_chat(request, d_id, r_id):
     d = get_object_or_404(Donation, id=d_id)
