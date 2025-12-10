@@ -21,21 +21,40 @@ def admin_required(view_func):
 def chat_api(request, chat_id):
     if request.method == 'GET':
         chat = get_object_or_404(Chat, id=chat_id)
-        messages = Message.objects.filter(chat_id=chat_id, is_removed=False).order_by('time').values('id', 'sender__username', 'text')
-        return JsonResponse(list(messages), safe=False)
+        
+        # fetch full objects, not values()
+        messages = Message.objects.filter(chat_id=chat_id, is_removed=False) \
+                                  .select_related('sender') \
+                                  .order_by('time')
+
+        data = []
+        for msg in messages:
+            data.append({
+                "id": msg.id,
+                "text": msg.text,
+                "sender_username": msg.sender.username,
+                "sender_display_name": msg.sender.display_name,  # << ADDED
+                "time": msg.time.strftime("%Y-%m-%d %H:%M"),
+            })
+
+        return JsonResponse(data, safe=False)
 
     elif request.method == 'POST':
         data = json.loads(request.body)
         chat_id = data.get('chat_id')
         chat = get_object_or_404(Chat, id=chat_id)
-        Message.objects.create(chat=chat, sender=request.user, text=data.get('content'))
+
+        Message.objects.create(
+            chat=chat,
+            sender=request.user,
+            text=data.get('content')
+        )
+
         chat.updated = timezone.now()
 
-        # update donation
         chat.donation.last_messager = request.user
         chat.donation.save(update_fields=['last_messager'])
 
-        # update request
         chat.request.last_messager = request.user
         chat.request.save(update_fields=['last_messager'])
 

@@ -4,7 +4,7 @@
      style="padding:10px; border:1px solid #ccc; margin-bottom:10px; background:#f8f8f8; border-radius:5px;">
   <strong>Chat:</strong>
   {% for user in participants %}
-      <span style="margin-right: 10px;">{{ user.username }}</span>
+      <span style="margin-right: 10px;">{{ user.display_name }}</span>
   {% endfor %}
 </div>
 
@@ -37,7 +37,7 @@
       // Clear and re-render messages
       chatBox.innerHTML = data.map(msg => `
         <div>
-            <strong>${msg.sender__username}:</strong> ${msg.text}
+            <strong>${msg.sender_display_name}:</strong> ${msg.text}
             <button style="margin-left:10px;" onclick="flagMessage(${msg.id})">
               Flag
             </button>
