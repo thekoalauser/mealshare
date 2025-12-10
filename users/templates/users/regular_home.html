@@ -176,11 +176,22 @@
       </div>
       <h2 class="article-title">Donation</h2>
         {% if donation.image %}
-        <div class="mt-2">
-          <img src="{{ donation.image.url }}"
-               alt="Donation image"
-               style="max-width: 250px; border-radius: 8px;">
-        </div>
+          {% if donation.user.allowed_image_viewers.count == 0 %}
+            <!-- Public: everyone can see -->
+            <div class="mt-2">
+              <img src="{{ donation.image.url }}"
+                  alt="Donation image"
+                  style="max-width: 250px; border-radius: 8px;">
+            </div>
+
+          {% elif user == donation.user or user in donation.user.allowed_image_viewers.all %}
+            <!-- Allowed user -->
+            <div class="mt-2">
+              <img src="{{ donation.image.url }}"
+                  alt="Donation image"
+                  style="max-width: 250px; border-radius: 8px;">
+            </div>
+          {% endif %}
         {% endif %}
       <div class="text-right mt-2">
         {% if donation.paired %}

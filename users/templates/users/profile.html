@@ -86,6 +86,20 @@
     </div>
   </div>
 
+  <div style="margin-bottom: 0.75rem;">
+  <label style="display:block;font-weight:bold;">
+    Who can see the images on your posts?
+  </label>
+
+  {{ form.allowed_image_viewers }}
+
+  <div style="font-size: 0.85rem; color: #555; margin-top: 0.25rem;">
+    Check the users you want to allow to view your post images.
+    <br>
+    Leave empty to allow everyone.
+  </div>
+</div>
+
   <button type="submit" style="margin-top: 0.5rem;">Save profile</button>
 </form>
 
