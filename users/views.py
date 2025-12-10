@@ -36,6 +36,7 @@ def profile(request):
             request.POST,
             request.FILES,
             instance=request.user,
+            user=request.user,
         )
         if form.is_valid():
             form.save()
@@ -44,7 +45,7 @@ def profile(request):
         else:
             messages.error(request, "There was a problem updating your profile.")
     else:
-        form = ProfileImageForm(instance=request.user)
+        form = ProfileImageForm(instance=request.user, user = request.user)
 
     return render(request, 'users/profile.html', {"form": form})
 

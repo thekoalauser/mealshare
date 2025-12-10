@@ -26,6 +26,13 @@ class CustomUser(AbstractUser):
         validators=[FileExtensionValidator(allowed_extensions=["jpg", "jpeg", "png", "webp"])],
     )
 
+    allowed_image_viewers = models.ManyToManyField(
+        "self",
+        symmetrical=False,
+        blank=True,
+        related_name="allowed_to_view_images_of",
+    )
+
     onboarding_complete = models.BooleanField(default=False)
 
     #MARK IF ACCOUNT IS SUSPENDED
