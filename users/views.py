@@ -347,3 +347,76 @@ def toggle_suspension(request, user_id):
     status = "suspended" if user.is_suspended else "reinstated"
     messages.success(request, f"{user.display_name} has been {status}.")
     return redirect("admin-user-list")
+
+
+@login_required
+def flag_donation(request, donation_id):
+    donation = get_object_or_404(Donation, id=donation_id)
+    donation.is_flagged = True
+    donation.flagged_by = request.user
+    donation.flag_reason = request.POST.get("reason", "")
+    donation.save()
+    messages.success(request, "Donation flagged for admin review.")
+    return redirect("dashboard")
+
+
+
+@login_required
+def flag_request(request, request_id):
+    req = get_object_or_404(Request, id=request_id)
+    req.is_flagged = True
+    req.flagged_by = request.user
+    req.flag_reason = request.POST.get("reason", "")
+    req.save()
+    messages.success(request, "Request flagged for admin review.")
+    return redirect("dashboard")
+
+
+
+@admin_required
+def flagged_posts(request):
+    donations = Donation.objects.filter(is_flagged=True, is_removed=False)
+    requests = Request.objects.filter(is_flagged=True, is_removed=False)
+    return render(request, "users/admin_flagged_posts.html", {
+        "donations": donations,
+        "requests": requests,
+    })
+
+
+
+
+@admin_required
+def remove_donation(request, donation_id):
+    donation = get_object_or_404(Donation, id=donation_id)
+    donation.delete()
+    messages.success(request, "Donation removed.")
+    return redirect("flagged-posts")
+
+
+@admin_required
+def remove_request(request, request_id):
+    req = get_object_or_404(Request, id=request_id)
+    req.delete()
+    messages.success(request, "Request removed.")
+    return redirect("flagged-posts")
+
+
+
+@admin_required
+def allow_donation(request, donation_id):
+    d = get_object_or_404(Donation, id=donation_id)
+    d.is_flagged = False
+    d.flag_reason = ""
+    d.flagged_by = None
+    d.save()
+    return redirect("flagged-posts")
+
+
+@admin_required
+def allow_request(request, request_id):
+    r = get_object_or_404(Request, id=request_id)
+    r.is_flagged = False
+    r.flag_reason = ""
+    r.flagged_by = None
+    r.save()
+    return redirect("flagged-posts")

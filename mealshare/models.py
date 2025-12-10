@@ -43,6 +43,15 @@ class Donation(models.Model):
         validators=[FileExtensionValidator(allowed_extensions=["jpg", "jpeg", "png", "webp"])],
     )
 
+    # flag donation posts
+    is_flagged = models.BooleanField(default=False)
+    is_removed = models.BooleanField(default=False)
+    flag_reason = models.TextField(blank=True)
+    flagged_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, related_name="flagged_donations",
+        on_delete=models.SET_NULL, null=True, blank=True
+    )
+
     def __str__(self):
         return f"Donation by {self.user.username}"
 
@@ -63,6 +72,15 @@ class Request(models.Model):
         blank=True,
         null=True,
         validators=[FileExtensionValidator(allowed_extensions=["jpg", "jpeg", "png", "webp"])],
+    )
+
+    #add flag for request posts
+    is_flagged = models.BooleanField(default=False)
+    is_removed = models.BooleanField(default=False)
+    flag_reason = models.TextField(blank=True)
+    flagged_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, related_name="flagged_requests",
+        on_delete=models.SET_NULL, null=True, blank=True
     )
 
     def __str__(self):

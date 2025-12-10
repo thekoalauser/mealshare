@@ -182,17 +182,35 @@
                style="max-width: 250px; border-radius: 8px;">
         </div>
         {% endif %}
-      <div class="text-right mt-2">
-        {% if donation.paired %}
-          <button class="btn btn-danger">Paired</button>
-        {% elif donation.pending and user == donation.user and user != donation.initiator %}
-          <a href="{% url 'accept_pair' 'donation' donation.id %}" class="btn btn-warning">Pending - Accept</a>
-        {% elif donation.pending %}
-          <button class="btn btn-warning">Pending</button>
-        {% else %}
-          <a href="{% url 'pair_donation' donation.id %}" class="btn btn-success">Pair!</a>
-        {% endif %}
+      <div class="d-flex justify-content-between align-items-center mt-3">
+
+
+        <div>
+          {% if donation.is_flagged %}
+          <span class="text-danger fw-bold">Flagged</span>
+          {% else %}
+          <form method="post" action="{% url 'flag-donation' donation.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-warning btn-sm">Flag Post</button>
+          </form>
+          {% endif %}
+        </div>
+
+
+        <div>
+          {% if donation.paired %}
+          <button class="btn btn-danger btn-sm">Paired</button>
+          {% elif donation.pending and user == donation.user and user != donation.initiator %}
+          <a href="{% url 'accept_pair' 'donation' donation.id %}" class="btn btn-warning btn-sm">Pending - Accept</a>
+          {% elif donation.pending %}
+          <button class="btn btn-warning btn-sm">Pending</button>
+          {% else %}
+          <a href="{% url 'pair_donation' donation.id %}" class="btn btn-success btn-sm">Pair!</a>
+          {% endif %}
+        </div>
+
       </div>
+
     </div>
   </article>
   {% endfor %}
@@ -216,17 +234,35 @@
              style="max-width: 250px; border-radius: 8px;">
       </div>
       {% endif %}
-      <div class="text-right mt-2">
-        {% if req.paired %}
-          <button class="btn btn-danger">Paired</button>
-        {% elif req.pending and user == req.user and user != req.initiator %}
-          <a href="{% url 'accept_pair' 'request' req.id %}" class="btn btn-warning">Pending - Accept</a>
-        {% elif req.pending %}
-          <button class="btn btn-warning">Pending</button>
-        {% else %}
-          <a href="{% url 'pair_request' req.id %}" class="btn btn-success">Pair!</a>
-        {% endif %}
+      <div class="d-flex justify-content-between align-items-center mt-3">
+
+
+        <div>
+          {% if req.is_flagged %}
+          <span class="text-danger fw-bold">Flagged</span>
+          {% else %}
+          <form method="post" action="{% url 'flag-request' req.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-warning btn-sm">Flag Post</button>
+          </form>
+          {% endif %}
+        </div>
+
+
+        <div>
+          {% if req.paired %}
+          <button class="btn btn-danger btn-sm">Paired</button>
+          {% elif req.pending and user == req.user and user != req.initiator %}
+          <a href="{% url 'accept_pair' 'request' req.id %}" class="btn btn-warning btn-sm">Pending - Accept</a>
+          {% elif req.pending %}
+          <button class="btn btn-warning btn-sm">Pending</button>
+          {% else %}
+          <a href="{% url 'pair_request' req.id %}" class="btn btn-success btn-sm">Pair!</a>
+          {% endif %}
+        </div>
+
       </div>
+
     </div>
   </article>
   {% endfor %}

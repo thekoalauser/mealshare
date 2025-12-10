@@ -1,0 +1,74 @@
+{% extends "mealshare/base.html" %}
+{% block content %}
+
+<h2>Flagged Posts</h2>
+
+<h3>Flagged Donations</h3>
+
+{% if donations %}
+<ul>
+    {% for donation in donations %}
+    <li style="margin-bottom: 2rem;">
+
+        <strong>Post ID:</strong> {{ donation.id }}<br>
+        <strong>User:</strong> {{ donation.user.display_name }}<br>
+
+        {% if donation.image %}
+        <img src="{{ donation.image.url }}" alt="Donation image"
+             style="max-width: 250px; border-radius: 6px; margin-top: 6px;">
+        <br>
+        {% endif %}
+
+        <strong>Flagged by:</strong> {{ donation.flagged_by.display_name }}<br>
+        <strong>Reason:</strong> {{ donation.flag_reason }}<br>
+
+        <br>
+        <a href="{% url 'remove-donation' donation.id %}" class="text-danger">Remove</a> |
+        <a href="{% url 'allow-donation' donation.id %}" class="text-success">Allow</a>
+
+        <hr>
+    </li>
+    {% endfor %}
+</ul>
+
+{% else %}
+<p>No flagged donations.</p>
+{% endif %}
+
+
+<h3>Flagged Requests</h3>
+
+{% if requests %}
+<ul>
+    {% for req in requests %}
+    <li style="margin-bottom: 2rem;">
+
+        <strong>Post ID:</strong> {{ req.id }}<br>
+        <strong>User:</strong> {{ req.user.display_name }}<br>
+
+        <strong>Restaurant:</strong> {{ req.restaurant.name }}<br>
+        <strong>Meal:</strong> {{ req.meal.name }}<br>
+
+        {% if req.image %}
+        <img src="{{ req.image.url }}" alt="Request image"
+             style="max-width: 250px; border-radius: 6px; margin-top: 6px;">
+        <br>
+        {% endif %}
+
+        <strong>Flagged by:</strong> {{ req.flagged_by.display_name }}<br>
+        <strong>Reason:</strong> {{ req.flag_reason }}<br>
+
+        <br>
+        <a href="{% url 'remove-request' req.id %}" class="text-danger">Remove</a> |
+        <a href="{% url 'allow-request' req.id %}" class="text-success">Allow</a>
+
+        <hr>
+    </li>
+    {% endfor %}
+</ul>
+
+{% else %}
+<p>No flagged requests.</p>
+{% endif %}
+
+{% endblock content %}
