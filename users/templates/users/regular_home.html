@@ -221,11 +221,22 @@
         Meal: {{ req.meal.name }}
       </p>
       {% if req.image %}
-      <div class="mt-2">
-        <img src="{{ req.image.url }}"
-             alt="Requested meal image"
-             style="max-width: 250px; border-radius: 8px;">
-      </div>
+        {% if req.user.allowed_image_viewers.count == 0 %}
+          <!-- Public: everyone can see -->
+          <div class="mt-2">
+            <img src="{{ req.image.url }}"
+                alt="Requested meal image"
+                style="max-width: 250px; border-radius: 8px;">
+          </div>
+
+        {% elif user == req.user or user in req.user.allowed_image_viewers.all %}
+          <!-- Allowed user -->
+          <div class="mt-2">
+            <img src="{{ req.image.url }}"
+                alt="Requested meal image"
+                style="max-width: 250px; border-radius: 8px;">
+          </div>
+        {% endif %}
       {% endif %}
       <div class="text-right mt-2">
         {% if req.paired %}
